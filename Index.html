@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinica AI · Studio di medicina clinica</title>
+<style>
+:root{--bg:#f4f7fb;--sf:#fff;--tx:#101c2e;--mu:#5a6a80;--ln:#d5dde8;--ac:#c8102e;--ac2:#fbe9ec;--ink:#101c2e;--on:#fff;--ok:#1d7a4a;--ko:#b3361f;--gm:#1f4a8a;--cl:#1f4a8a;--wr:#fff4e0;--gl:rgba(200,16,46,.07)}
+:root[data-t=dark]{--bg:#0a111d;--sf:#121c2c;--tx:#e8edf5;--mu:#93a3ba;--ln:#25344a;--ac:#ff6b73;--ac2:#2a1a24;--ink:#e8edf5;--on:#0a111d;--ok:#5fd394;--ko:#ff8a73;--gm:#8fb0ff;--cl:#8fb0ff;--wr:#33291a;--gl:rgba(255,107,115,.06)}
+*{box-sizing:border-box}body{margin:0;color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:20px 20px}
+.mono,.v{font-family:ui-monospace,Menlo,Consolas,monospace}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--sf);border-bottom:2px solid var(--ac);position:sticky;top:0;z-index:5}
+header h1{font:700 18px Georgia,"Times New Roman",serif;margin:0 auto 0 0;letter-spacing:.2px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--ln);background:var(--sf);border-radius:4px;padding:7px 12px;cursor:pointer}button:hover{border-color:var(--ink)}
+button.p{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:600}
+button:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ln);margin-right:5px}.dot.on{background:var(--ok)}
+main{max-width:920px;margin:0 auto;padding:16px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}.mu{color:var(--mu);font-size:13px}
+.hero{background:var(--sf);border:1px solid var(--ln);border-left:5px solid var(--ac);border-radius:6px;padding:20px 18px;margin-bottom:14px}
+.big{font:700 clamp(24px,5vw,34px)/1.15 Georgia,"Times New Roman",serif;margin:0 0 14px}
+.sb{position:relative}.sb input{font-size:17px;padding:13px 14px;border:2px solid var(--ink);border-radius:6px;background:var(--bg)}
+#sug{position:absolute;left:0;right:0;top:100%;background:var(--sf);border:1px solid var(--ln);border-radius:0 0 6px 6px;z-index:4;display:none;box-shadow:0 8px 20px #0003}
+#sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:10px 14px}#sug button:last-child{border-bottom:0}#sug small{color:var(--mu)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0 6px}.modes button{padding:12px;font-size:15px}
+details.card summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:10px}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.crumb button{font-size:13px;padding:3px 8px;background:var(--ac2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.grid button{text-align:left;padding:9px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:8px 10px;width:100%}
+.badge{font-size:12px;padding:2px 8px;border:1px solid currentColor;border-radius:3px;font-weight:600;white-space:nowrap}
+.bg,.bc{color:var(--gm)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px}.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.opt.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 14%,transparent)}
+.src{border-left:4px solid var(--ac);background:var(--ac2);padding:8px 12px;margin-top:10px;border-radius:0 4px 4px 0;font-size:14px}.src a{color:var(--ac);word-break:break-all}
+.sim{display:grid;grid-template-columns:1fr 310px;gap:12px}@media(max-width:760px){.sim{grid-template-columns:1fr}}
+#chat{height:52vh;overflow:auto;padding:4px}.m{margin:8px 0;padding:8px 12px;border-radius:6px;max-width:92%;white-space:pre-wrap}.m.u{background:var(--ink);color:var(--on);margin-left:auto}.m.a{background:var(--bg);border:1px solid var(--ln)}.m.tmp{opacity:.75;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{font-size:13px;padding:4px 9px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.tabs button{font-size:12px;padding:3px 7px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.it{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--ln);padding:4px 0;font-size:13px}.it .v{text-align:right}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}.modal.show{display:flex}.modal .card{max-width:480px;width:100%;margin:0}
+.err{background:var(--wr);border:1px solid var(--ko);padding:8px 12px;border-radius:6px;margin-bottom:10px;font-size:14px}
+.rp{border-bottom:1px dashed var(--ln);padding:6px 0}.rp summary{cursor:pointer;font-weight:600;font-size:13px}.rp img{width:100%;border-radius:4px;background:#000;margin:6px 0}.rt{white-space:pre-wrap;font-size:13px;margin-top:4px}.m a{color:inherit;word-break:break-all}
+.ld{padding:14px;color:var(--mu)}label{display:block;margin:8px 0 3px;font-size:13px;font-weight:600}
+</style></head><body>
+<header><h1>Clinica AI</h1>
+<span class="mu"><span class="dot" id="dg"></span>Gemini </span>
+<button id="bk">Chiavi API</button><button id="bt">Tema</button><button id="br">Resetta sessione</button></header>
+<main id="app"></main>
+<div class="modal" id="md"><div class="card"><h2>Impostazioni API</h2>
+<p class="mu">L'app usa solo Gemini per ricerca, quiz e simulatore clinico. Puoi anche salvarla nei preferiti aggiungendo <code>#key=LA_TUA_CHIAVE</code> all'URL.</p>
+<label>Google Gemini API Key</label><input id="kg" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<label>Modello immagini (facoltativo)</label><input id="mi" placeholder="Es. gemini-2.5-flash-image (lascia vuoto se non usato)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="mu" style="margin:3px 0 0">Se vuoto, il simulatore mostra solo i referti.</p>
+<label>Modello Gemini</label><input id="mg" value="gemini-3.5-flash-lite" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<label style="font-weight:400"><input type="checkbox" id="rm" style="width:auto" checked> Ricorda la chiave su questo dispositivo</label>
+<div class="row" style="margin-top:12px"><button class="p" id="ks">Salva</button><button id="kx">Chiudi</button></div></div></div>
+<script>
+const DEFAULT_KEY = '';
+const $=s=>document.querySelector(s),ss=sessionStorage;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Importazione automatica da URL hash (#key=...) senza esporre la chiave nel codice pubblico
+const hashKey=new URLSearchParams(location.hash.slice(1)).get('key');
+if(hashKey){
+  ss.kg=hashKey.trim();
+  try{localStorage.setItem('kg',ss.kg)}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+}
+
+const RAW=`Allergologia e immunologia clinica: Allergie respiratorie; Allergie alimentari; Allergia a farmaci e veleno di imenotteri; Orticaria e angioedema; Immunodeficienze; Malattie autoimmuni sistemiche
+Anatomia patologica: Istopatologia oncologica; Citopatologia; Patologia molecolare; Patologia gastroenterica; Patologia mammaria e ginecologica; Dermatopatologia; Neuropatologia
+Anestesia rianimazione terapia intensiva e del dolore: Anestesia generale e loco-regionale; Gestione delle vie aeree; Shock e sepsi; Insufficienza respiratoria e ventilazione; Terapia del dolore; Rianimazione e post-arresto
+Angiologia: Arteriopatie periferiche; Malattia tromboembolica venosa; Insufficienza venosa cronica; Linfedema; Vasculiti; Aneurismi
+Audiologia e foniatria: Ipoacusie; Vertigine e disturbi vestibolari; Acufeni; Disturbi della voce; Disfagia; Disturbi del linguaggio
+Cardiochirurgia: Chirurgia coronarica; Chirurgia valvolare; Chirurgia dell'aorta; Cardiopatie congenite; Assistenza meccanica e trapianto
+Cardiologia: Cardiopatia ischemica; Scompenso cardiaco; Aritmie e sincope; Valvulopatie; Cardiomiopatie; Malattie del pericardio e miocardio; Ipertensione arteriosa; Cardiopatie congenite dell'adulto
+Chirurgia generale: Chirurgia esofago-gastrica; Chirurgia colorettale; Chirurgia epato-bilio-pancreatica; Chirurgia endocrina; Parete addominale ed ernie; Chirurgia della mammella; Trauma e urgenze addominali; Chirurgia bariatrica
+Chirurgia maxillo-facciale: Traumi facciali; Patologia oncologica cervico-facciale; Malformazioni cranio-facciali; Patologia dell'ATM; Chirurgia ortognatica
+Chirurgia pediatrica: Malformazioni congenite; Chirurgia neonatale; Urologia pediatrica; Patologia addominale pediatrica; Oncologia chirurgica pediatrica
+Chirurgia plastica ricostruttiva ed estetica: Ustioni; Chirurgia ricostruttiva oncologica; Chirurgia della mano; Ferite e lembi; Chirurgia estetica
+Chirurgia toracica: Neoplasie polmonari; Patologia della pleura; Patologia del mediastino; Trauma toracico; Pneumotorace ed enfisema
+Chirurgia vascolare: Aneurismi aortici; Ischemia critica degli arti; Patologia carotidea; Accessi vascolari per dialisi; Chirurgia venosa
+Dermatologia e venereologia: Dermatosi infiammatorie; Dermatosi bollose; Tumori cutanei; Infezioni cutanee; Infezioni sessualmente trasmesse; Malattie degli annessi cutanei
+Ematologia: Leucemie acute; Linfomi; Mieloma e discrasie plasmacellulari; Sindromi mieloproliferative; Anemie; Emostasi e trombosi; Trapianto di cellule staminali
+Endocrinologia e malattie del metabolismo: Tiroide; Surrene; Ipofisi; Paratiroidi e metabolismo osseo; Diabete e metabolismo glucidico; Obesita e dislipidemie; Gonadi e riproduzione
+Farmacologia e tossicologia clinica: Farmacocinetica e farmacodinamica; Interazioni e reazioni avverse; Antibiotici e antivirali; Farmaci cardiovascolari; Psicofarmaci; Intossicazioni e antidoti
+Gastroenterologia: Esofago; Stomaco e duodeno; Intestino e malattie infiammatorie croniche; Fegato e epatiti; Pancreas; Vie biliari; Celiachia e malassorbimento
+Genetica medica: Malattie cromosomiche; Malattie monogeniche; Genetica oncologica; Malattie rare; Consulenza genetica e test prenatali
+Geriatria: Sindromi geriatriche; Demenze; Fragilita e sarcopenia; Politerapia nell'anziano; Cadute e osteoporosi
+Ginecologia e ostetricia: Gravidanza fisiologica; Gravidanza patologica; Parto e puerperio; Patologia benigna ginecologica; Oncologia ginecologica; Endocrinologia ginecologica e infertilita; Menopausa
+Igiene e medicina preventiva: Epidemiologia; Vaccinazioni; Infezioni correlate all'assistenza; Screening oncologici; Sanita pubblica e programmazione sanitaria
+Malattie dell'apparato respiratorio: BPCO e asma; Polmoniti e tubercolosi; Interstiziopatie; Tumori del polmone; Ipertensione polmonare ed embolia; Insufficienza respiratoria; Disturbi respiratori del sonno
+Malattie infettive e tropicali: HIV; Epatiti virali; Sepsi e infezioni gravi; Infezioni del SNC; Infezioni opportunistiche; Malattie tropicali e da importazione; Antibiotico-resistenza
+Medicina d'emergenza-urgenza: Arresto cardiaco e rianimazione; Dolore toracico; Dispnea acuta; Trauma maggiore; Shock; Emergenze neurologiche; Intossicazioni; Emergenze metaboliche
+Medicina dello sport e dell'esercizio fisico: Idoneita agonistica; Cardiologia dello sport; Traumatologia sportiva; Fisiologia dell'esercizio; Doping
+Medicina di comunita e cure primarie: Gestione delle cronicita; Prevenzione primaria; Cure domiciliari; Continuita assistenziale
+Medicina fisica e riabilitativa: Riabilitazione neurologica; Riabilitazione ortopedica; Riabilitazione cardiorespiratoria; Spasticita; Protesi e ortesi; Medicina del dolore muscolo-scheletrico
+Medicina interna: Sindromi febbrili; Malattie sistemiche; Ipertensione e rischio cardiovascolare; Disturbi idro-elettrolitici; Malattie epatiche e renali internistiche; Anemie e coagulopatie internistiche; Gestione del paziente complesso
+Medicina legale: Responsabilita professionale; Tanatologia; Valutazione del danno; Tossicologia forense; Bioetica e consenso informato
+Medicina nucleare: PET; Scintigrafia; Terapia radiometabolica; Cardiologia nucleare; Neurologia nucleare
+Medicina del lavoro: Malattie professionali; Rischio chimico e fisico; Sorveglianza sanitaria; Ergonomia e stress lavoro-correlato
+Medicina trasfusionale e dei trapianti: Emocomponenti e indicazioni; Reazioni trasfusionali; Immunoematologia; Trapianti d'organo
+Microbiologia e virologia: Batteriologia; Virologia; Micologia e parassitologia; Antibiogramma e resistenze; Diagnostica molecolare
+Nefrologia: Insufficienza renale acuta; Malattia renale cronica; Glomerulonefriti; Dialisi e trapianto; Disturbi elettrolitici e acido-base; Nefropatie ereditarie; Ipertensione nefrovascolare
+Neurochirurgia: Tumori cerebrali; Trauma cranico; Patologia vascolare cerebrale; Chirurgia spinale; Idrocefalo; Neurochirurgia funzionale
+Neurologia: Ictus e malattie cerebrovascolari; Epilessia; Demenze; Malattie extrapiramidali; Sclerosi multipla e demielinizzanti; Neuropatie e malattie neuromuscolari; Cefalee; Neuroinfettivologia
+Neuropsichiatria infantile: Disturbi del neurosviluppo; Epilessie dell'eta evolutiva; Paralisi cerebrale infantile; Disturbi psichiatrici dell'eta evolutiva; Ritardo cognitivo
+Oftalmologia: Cornea e superficie oculare; Cristallino e cataratta; Glaucoma; Retina e vitreo; Neuroftalmologia; Strabismo e pediatria oculare; Uveiti
+Oncologia medica: Tumori della mammella; Tumori del polmone; Tumori gastrointestinali; Tumori genito-urinari; Tumori ginecologici; Immunoterapia; Cure di supporto
+Ortopedia e traumatologia: Traumatologia; Chirurgia protesica; Patologia della colonna; Ortopedia pediatrica; Chirurgia della spalla e del ginocchio; Tumori muscolo-scheletrici
+Otorinolaringoiatria: Patologia dell'orecchio; Rinosinusiti; Faringe e laringe; Oncologia testa-collo; Roncopatia e OSAS; Patologia delle ghiandole salivari
+Patologia clinica e biochimica clinica: Chimica clinica; Ematologia di laboratorio; Immunometria e autoimmunita; Markers tumorali; Medicina di laboratorio e interpretazione
+Pediatria: Neonatologia; Malattie infettive pediatriche; Pediatria generale e accrescimento; Allergologia e pneumologia pediatrica; Gastroenterologia pediatrica; Cardiologia pediatrica; Emergenza pediatrica
+Psichiatria: Disturbi dell'umore; Disturbi psicotici; Disturbi d'ansia e ossessivo-compulsivi; Disturbi di personalita; Dipendenze; Disturbi del comportamento alimentare; Emergenze psichiatriche
+Radiodiagnostica: Imaging toracico; Imaging addominale; Neuroradiologia; Imaging muscolo-scheletrico; Radiologia interventistica; Imaging senologico; Ecografia
+Radioterapia: Radioterapia dei tumori toracici; Radioterapia testa-collo; Radioterapia del SNC; Radioterapia palliativa; Brachiterapia e stereotassi
+Reumatologia: Artrite reumatoide; Spondiloartriti e artrite psoriasica; Connettiviti; Vasculiti sistemiche; Artrosi e microcristalline; Osteoporosi e malattie metaboliche dell'osso
+Scienza dell'alimentazione: Nutrizione clinica; Malnutrizione e nutrizione artificiale; Obesita e terapia nutrizionale; Intolleranze e celiachia; Nutrizione nelle patologie croniche
+Statistica sanitaria e biometria: Disegno degli studi clinici; Analisi statistica; Medicina basata sull'evidenza; Test diagnostici
+Urologia: Calcolosi urinaria; Ipertrofia prostatica e disturbi minzionali; Oncologia urologica; Andrologia; Infezioni urogenitali; Urologia funzionale e incontinenza
+Medicina e cure palliative: Controllo del dolore; Sintomi nel fine vita; Comunicazione e decisioni di fine vita; Sedazione palliativa`;
+const TREE={};RAW.split('\n').forEach(l=>{const i=l.indexOf(': ');TREE[l.slice(0,i)]=Object.fromEntries(l.slice(i+2).split('; ').map(x=>[x,{}]))});
+TREE['Endocrinologia e malattie del metabolismo'].Tiroide={'Neoplasie tiroidee':['Carcinoma papillare','Carcinoma follicolare','Carcinoma midollare','Carcinoma anaplastico','Gestione del nodulo tiroideo'],Ipotiroidismo:[],Tireotossicosi:[],Tiroiditi:[]};
+const S={path:[],focus:'Misto',mode:'A',asked:JSON.parse(ss.asked||'[]'),sim:null,kids:null,busy:false};
+const LS=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const K=()=>({g:(ss.kg||LS('kg')||DEFAULT_KEY).trim(),mi:(ss.mi||LS('mi')).trim(),mg:([ss.mg,LS('mg')].find(x=>x&&x!=='gemini-4-hydrogen')||'gemini-3.5-flash-lite').trim().toLowerCase()});
+const FOCI=['Misto','Nozioni generali/Fisiopatologia','Farmacologia','Linee guida aggiornate','Casi clinici'];
+const SYS="Sei un esperto di medicina clinica e didattica medica. Rispondi sempre in italiano, mantenendo gli acronimi internazionali (ESC, ATA, GOLD, KDIGO, AHA, AIOM). ";
+function status(){const k=K();$('#dg').className='dot'+(k.g?' on':'')}
+function safeJSON(t){
+  if(!t)throw new Error('Risposta vuota dal modello');
+  t=t.replace(/```json\s*|```/gi,'').trim();
+  const start=t.indexOf('{');
+  if(start<0)throw new Error('JSON non trovato nella risposta');
+  let depth=0,inStr=false,escCh=false,end=-1;
+  for(let i=start;i<t.length;i++){
+    const ch=t[i];
+    if(inStr){
+      if(escCh)escCh=false;
+      else if(ch==='\\')escCh=true;
+      else if(ch==='"')inStr=false;
+    }else{
+      if(ch==='"')inStr=true;
+      else if(ch==='{')depth++;
+      else if(ch==='}'){depth--;if(depth===0){end=i;break}}
+    }
+  }
+  const slice=end>start?t.slice(start,end+1):t.slice(start,t.lastIndexOf('}')+1);
+  try{return JSON.parse(slice)}catch(e){throw new Error('JSON non valido: '+e.message)}
+}
+async function gem(prompt,o={}){
+  const search=o.search!==false&&!window.noSearch;
+  try{return await gem0(prompt,{...o,search})}
+  catch(e){
+    if(search&&/quota|429|grounding|search|tool|fetch|load failed|networkerror|json/i.test(e.message)){
+      window.noSearch=true;
+      return await gem0(prompt,{...o,search:false});
+    }
+    throw e;
+  }
+}
+async function gem0(prompt,{search=true,sys=SYS,lowThink=true}={}){
+  const k=K();if(!k.g)throw new Error('Manca la chiave Gemini');
+  const contents=(Array.isArray(prompt)?prompt:[{role:'user',content:prompt}]).map(m=>({
+    role:m.role==='assistant'?'model':'user',
+    parts:[{text:m.content}]
+  }));
+  const genCfg={maxOutputTokens:32768};
+  if(lowThink&&/gemini-3/i.test(k.mg))genCfg.thinkingConfig={thinkingLevel:'LOW'};
+  const body={systemInstruction:{parts:[{text:sys}]},contents,generationConfig:genCfg};
+  if(search)body.tools=[{google_search:{}}];
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(k.mg)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k.g},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok){
+    const msg=d.error?.message||String(r.status);
+    if(lowThink&&/thinking/i.test(msg))return gem0(prompt,{search,sys,lowThink:false});
+    throw new Error('Gemini: '+msg);
+  }
+  const c=d.candidates?.[0];
+  const text=(c?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+  const links=(c?.groundingMetadata?.groundingChunks||[]).map(x=>x.web).filter(Boolean).map(w=>({t:w.title,u:w.uri}));
+  return{text,links};
+}
+async function genImage(prompt){
+  const k=K();
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(k.mi)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k.g},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+  const p=(d.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData||x.inline_data);
+  const i=p&&(p.inlineData||p.inline_data);if(!i)throw new Error('Nessuna immagine restituita');
+  return `data:${i.mimeType||i.mime_type||'image/png'};base64,${i.data}`;
+}
+async function research(p,sys=SYS){
+  try{
+    const r=await gem(p,{sys,search:true});
+    safeJSON(r.text);
+    return r;
+  }catch(e){
+    if(/manca la chiave/i.test(e.message))throw e;
+    window.noSearch=true;
+    return await gem0(p,{sys,search:false});
+  }
+}
+const director=(promptText,sys)=>gem0(promptText,{search:false,sys});
+function topic(){return S.path.length?S.path.join(' → '):'';}
+function memo(t){S.asked.push(t);ss.asked=JSON.stringify(S.asked.slice(-40))}
+function badge(w){return w==='c'?'<span class="badge bg">Simulated by Gemini</span>':'<span class="badge bg">'+(window.noSearch?'Gemini (modalità diretta)':'Powered by Gemini Search Grounding')+'</span>'}
+function err(e){const net=/load failed|failed to fetch|networkerror/i.test(e.message);return `<div class="err"><b>Errore.</b> ${esc(e.message)}<br><span class="mu">${net?'Connessione interrotta dal browser. Apri il sito direttamente in Chrome o Safari (non dentro app esterne) e controlla la rete.':'Controlla la chiave API e il nome del modello nelle impostazioni, poi riprova.'}</span></div>`}
+async function genKids(){const t=topic(),L=S.path.length+1;try{const r=await research(`Elenca 6-12 sottoargomenti clinici di livello ${L} su 4 (1 specialita, 2 organo/sistema, 3 patologia o classe, 4 focus o sottotipo specifico) per "${t}". Rispondi SOLO con JSON: {"nodi":["..."]}`);if(topic()!==t)return;const a=(safeJSON(r.text).nodi||[]).filter(x=>typeof x==='string').slice(0,14);if(!a.length)throw new Error('Nessun sottoargomento restituito');const c=JSON.parse(ss.kidsC||'{}');c[t]=a;ss.kidsC=JSON.stringify(c);S.kids=a;home()}catch(e){if(topic()!==t)return;S.kids=[];home();$('#out').innerHTML=err(e)}}
+function nodeAt(p){let n=TREE;for(const x of p){n=n&&n[x]}return n}
+function runMode(m){const q=$('#free').value.trim();if(q){S.path=[q];S.kids=[];S.q=q}else if(!S.path.length){$('#out').innerHTML='<div class="err">Scrivi un argomento nella barra, oppure scegli una specialità qui sotto.</div>';return}
+ if(!K().g){openKeys();return}S.mode=m;m==='C'?startSim():nextQ()}
+function suggest(v){const t=v.trim().toLowerCase(),box=$('#sug');if(t.length<2){box.style.display='none';return}const out=[];
+ for(const a in TREE){if(a.toLowerCase().includes(t))out.push([[a],a,'Specialità']);for(const b in TREE[a]){if(b.toLowerCase().includes(t))out.push([[a,b],b,a])}}
+ box.innerHTML=out.slice(0,6).map((o,i)=>`<button data-s="${i}">${esc(o[1])} <small>· ${esc(o[2])}</small></button>`).join('');box.style.display=out.length?'block':'none';
+ box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.path=out[+b.dataset.s][0];S.q='';S.kids=null;home()})}
+function home(){const n=nodeAt(S.path);const cache=JSON.parse(ss.kidsC||'{}');let kids=S.kids||(Array.isArray(n)&&n.length?n:n&&!Array.isArray(n)&&Object.keys(n).length?Object.keys(n):cache[topic()]||[]);
+ const need=S.path.length>0&&S.path.length<4&&!kids.length&&S.kids===null;
+ $('#app').innerHTML=`<section class="hero"><h2 class="big">Cosa vuoi studiare oggi?</h2>
+ <div class="sb"><input id="free" type="text" autocomplete="off" placeholder="Es. adenocarcinoma ovarico, metformina, scompenso cardiaco" value="${esc(S.q||'')}"><div id="sug"></div></div>
+ <div class="row" style="margin-top:10px"><label for="foc" style="margin:0">Focus</label><select id="foc" style="width:auto;flex:1;min-width:200px">${FOCI.map(f=>`<option ${f===S.focus?'selected':''}>${f}</option>`).join('')}</select></div>
+ <div class="modes"><button class="p" data-m="A">Crocette</button><button class="p" data-m="B">Vero / Falso</button><button class="p" data-m="C">Simulatore clinico</button></div>
+ <p class="mu" style="margin:6px 0 0">${S.path.length&&!S.q?'Argomento scelto: <b>'+esc(topic())+'</b>':'Scrivi qualsiasi patologia o farmaco, oppure scegli dall\'elenco qui sotto.'} · Domande già svolte: ${S.asked.length}</p></section>
+ <details class="card" ${S.path.length&&!S.q?'open':''}><summary>Sfoglia per specialità (livello ${S.path.length&&!S.q?S.path.length:0}/4)</summary>
+ <div class="crumb"><button data-p="-1">Tutte le specialità</button>${S.path.map((x,i)=>`<button data-p="${i}">${esc(x)}</button>`).join('')}</div>
+ <div class="grid">${kids.map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+ ${need?'<p class="mu">Generazione dei sottoargomenti…</p>':''}
+ ${S.path.length&&S.path.length<4&&kids.length?'<div class="row" style="margin-top:8px"><button id="gen">Rigenera sottoargomenti con AI</button></div>':''}</details><div id="out"></div>`;
+ $('#foc').onchange=e=>S.focus=e.target.value;
+ const f=$('#free');f.oninput=()=>{S.q=f.value;suggest(f.value)};f.onkeydown=e=>{if(e.key==='Enter'){$('#sug').style.display='none';f.blur()}};
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.path=S.path.slice(0,+b.dataset.p+1);S.q='';S.kids=null;home()});
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.path.push(b.dataset.k);S.q='';S.kids=null;home()});
+ const g=$('#gen');if(g)g.onclick=()=>genKids();if(need)genKids();
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>runMode(b.dataset.m))}
+async function nextQ(){const vf=S.mode==='B';$('#app').innerHTML=`<div class="card">${badge('g')}<div class="ld" id="ld">Gemini sta preparando la domanda…</div></div>`;
+ const fmt=vf?'{"affermazione":"...","vera":true,"spiegazione":"spiegazione fisiopatologica","fonte":"linea guida + società + anno / trattato / PMID","concetto":"titolo breve"}':'{"domanda":"...","opzioni":["...","...","...","..."],"corretta":0,"razionale":"perché la corretta è giusta e perché ogni distrattore è errato","fonte":"linea guida + società + anno / trattato (Harrison, Goodman & Gilman) / PMID","concetto":"titolo breve"}';
+ const p=`Argomento: ${topic()}. Focus: ${S.focus}. ${vf?'Genera UNA affermazione clinica vera o falsa (eccezioni diagnostiche, meccanismi d\'azione, controindicazioni assolute, semeiotica, aggiornamenti recenti delle linee guida)':'Genera UNA domanda clinica a risposta multipla con 4 o 5 opzioni e una sola corretta'}. Basati su linee guida recenti. Non ripetere questi concetti già svolti: ${S.asked.join('; ')||'nessuno'}. Posiziona la risposta corretta in modo casuale. Rispondi SOLO con JSON valido: ${fmt}`;
+ try{const r=await research(p);const q=safeJSON(r.text);if(vf?q.affermazione==null:!Array.isArray(q.opzioni))throw new Error('Struttura domanda incompleta');memo(q.concetto||q.domanda||q.affermazione);showQ(q,r.links,vf)}catch(e){$('#app').innerHTML=`<div class="card">${err(e)}<button id="bk2">Indietro</button></div>`;$('#bk2').onclick=home}}
+function showQ(q,links,vf){
+ const opts=vf?['Vero','Falso']:q.opzioni;const right=vf?(q.vera?0:1):q.corretta;
+ $('#app').innerHTML=`<div class="card">${badge('g')} <span class="mu">${esc(topic())}</span><h2 style="margin-top:10px">${esc(vf?q.affermazione:q.domanda)}</h2>
+ ${opts.map((o,i)=>`<button class="opt" data-i="${i}">${vf?'':String.fromCharCode(65+i)+'. '}${esc(o)}</button>`).join('')}<div id="fb"></div></div>`;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;document.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===right)x.classList.add('ok');else if(j===i)x.classList.add('ko')});
+  $('#fb').innerHTML=`<p><b style="color:var(--${i===right?'ok':'ko'})">${i===right?'Corretto.':'Non corretto.'}</b></p><div><b>${vf?'Spiegazione':'Razionale clinico'}</b><div style="white-space:pre-wrap">${esc(vf?q.spiegazione:q.razionale)}</div></div>
+  <div class="src"><b>Fonte${links.length?' verificata':''}</b><br>${esc(q.fonte||'Non indicata')}${links.length?'<br>'+links.slice(0,5).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t||l.u)}</a>`).join('<br>'):''}</div>
+  <div class="row" style="margin-top:12px"><button class="p" id="nx">Prossima</button><button id="hm">Cambia argomento</button></div>`;$('#nx').onclick=nextQ;$('#hm').onclick=home})}
+const TABS=['Parametri vitali','Esame obiettivo','Laboratorio','Imaging/Strumentali','Terapie','Consulti'];
+async function startSim(){$('#app').innerHTML=`<div class="card">${badge()}<div class="ld" id="ld">1. Recupero linee guida e parametri clinici aggiornati…</div></div>`;
+ try{const d=await research(`Argomento: ${topic()}. Focus: ${S.focus}. Produci un Dossier Scientifico basato su linee guida aggiornate. Evita questi casi già svolti: ${S.asked.join('; ')||'nessuno'}. Rispondi SOLO con JSON valido: {"titolo_caso":"","quadro_patologico":"","criteri_diagnostici":["..."],"esami_dirimenti":["..."],"terapia_gold_standard":["..."],"complicanze":["..."],"linee_guida":["società, titolo, anno"]}`);
+ const dossier=safeJSON(d.text);$('#ld').textContent='2. Preparazione del paziente e della cartella clinica…';
+ const cp=`Dossier scientifico (JSON): ${JSON.stringify(dossier)}\nEspandilo in una Cartella Clinica Completa (ground truth), coerente fisiopatologicamente: anagrafica, anamnesi, parametri vitali, esame obiettivo per distretto, laboratorio completo con unità e range, imaging/strumentali (ECG, RX, TC, RMN, eco, istologia), diagnosi definitiva e regole di risposta alle terapie (efficaci, parziali, inefficaci, controindicate). Rispondi SOLO con JSON valido: {"setting":"Pronto Soccorso / Reparto","presentazione":"età, sesso, sintomo d'esordio e parametri vitali all'ingresso","vitali_ingresso":[{"voce":"PA","valore":"120/80 mmHg"}],"anamnesi":"...","esame_obiettivo":"...","laboratorio":"...","strumentali":"...","diagnosi_definitiva":"...","risposta_terapie":"..."}`;
+ const c=await director(cp,SYS+'Sei il regista di un caso clinico.');const ch=safeJSON(c.text);if(!ch.presentazione)throw new Error('Cartella clinica incompleta');
+ const fullChart={dossier,...ch};
+ memo(dossier.titolo_caso||topic());
+ S.sim={dossier,chart:fullChart,msgs:[],unlocked:Object.fromEntries(TABS.map(t=>[t,[]])),tab:TABS[0],turn:0,ended:false,links:d.links};
+ (ch.vitali_ingresso||[]).forEach(v=>S.sim.unlocked[TABS[0]].push(v));
+ S.sim.sys=SYS+`Sei il REGISTA ONNIPOTENTE di una simulazione clinica. Ground truth nascosta del paziente: ${JSON.stringify(S.sim.chart)}\nRegole rigorose: rispondi ESCLUSIVAMENTE a ciò che lo studente chiede esplicitamente. Mostra solo reperti obiettivamente rilevabili, coerenti con la cartella. Non suggerire mai diagnosi né esami successivi. Quando chiede esami (RX, ECG, laboratorio) fornisci dati con unità e range. Se imposta una terapia (farmaco, via, posologia) simula l'evoluzione fisiopatologica reale: miglioramento, risposta parziale, inefficacia o evento avverso, aggiornando parametri e quadro. Non rivelare la diagnosi finché non viene chiesto il debriefing. Per RX, TC, RMN, ecografia, ECG e altri esami strumentali usa scheda Imaging/Strumentali, con campo referto (referto specialistico strutturato: Tecnica, Reperti, Conclusioni descrittive senza diagnosi clinica, firmato dallo specialista di branca) e campo immagine {tipo, descrizione_visiva con soli reperti visivi, senza nominare la diagnosi}; per il laboratorio nessuna immagine. Se il messaggio inizia con CONSULTO <branca>: rispondi come il consulente di quella branca che valuta il paziente: parere circoscritto al quesito e alla sua competenza, può proporre accertamenti della sua area, non risolve l'intero caso né rivela la diagnosi definitiva se non emersa; inseriscilo in sblocca con scheda Consulti, voce 'Consulto <branca>' e referto con il parere; se il quesito esce dalla sua competenza dillo. Rispondi SOLO con JSON valido (senza markdown né testo esterno): {"testo":"risposta in linguaggio naturale","sblocca":[{"scheda":"una tra ${TABS.join(' | ')}","voce":"nome","valore":"valore con unità e range (vuoto per referti e consulti)","referto":"testo del referto o parere, solo se pertinente","immagine":{"tipo":"es. RX torace PA","descrizione_visiva":"..."}}]}`;
+ S.sim.msgs.push({r:'a',t:`${ch.setting||'Setting clinico'}\n${ch.presentazione}`,api:`Presentazione iniziale: ${ch.presentazione}`});simView()}catch(e){$('#app').innerHTML=`<div class="card">${err(e)}<button id="bk2">Indietro</button></div>`;$('#bk2').onclick=home}}
+function simView(){const s=S.sim;
+ $('#app').innerHTML=`<div class="row" style="margin-bottom:8px">${badge('c')}<span class="mu">${esc(s.dossier.titolo_caso&&s.ended?s.dossier.titolo_caso:topic())}</span></div>
+ <div class="sim"><div class="card"><div id="chat">${s.msgs.map(m=>`<div class="m ${m.r}${m.tmp?' tmp':''}">${esc(m.t.replace(/\*\*/g,'')).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}</div>`).join('')}</div>
+ ${s.ended?'':`<div class="chips">${[['Anamnesi','Vorrei raccogliere l\'anamnesi: '],['Esame obiettivo','Eseguo l\'esame obiettivo di: '],['Esami ematochimici','Richiedo gli esami ematochimici: '],['Imaging/Strumentali','Richiedo: '],['Imposta terapia','Imposto terapia (farmaco, via, dose): ']].map(c=>`<button data-f="${esc(c[1])}">${c[0]}</button>`).join('')}<button id="cons">Richiedi consulto</button><button class="p" id="fin" ${S.busy?'disabled':''}>Concludi caso</button></div>
+ ${S.cons?`<div class="row" style="margin-bottom:8px"><select id="csp" style="width:auto">${Object.keys(TREE).map(x=>`<option>${esc(x)}</option>`).join('')}</select><input id="cq" placeholder="Quesito per il consulente" style="flex:1;min-width:140px"><button class="p" id="csd">Invia consulto</button></div>`:''}<div class="row"><input id="msg" placeholder="Scrivi domanda, esame o terapia"><button class="p" id="snd" ${S.busy?'disabled':''}>Invia</button></div>`}
+ <div class="row" style="margin-top:8px"><button id="hm">Esci dal caso</button></div></div>
+ <div class="card"><h2>Cartella del paziente</h2><div class="tabs">${TABS.map(t=>`<button class="${t===s.tab?'on':''}" data-t="${t}">${t}</button>`).join('')}</div>
+ <div>${s.unlocked[s.tab].length?s.unlocked[s.tab].map(i=>i.referto?`<details class="rp" open><summary>${esc(i.voce)}</summary>${i.img?`<img src="${i.img}" alt=""><div class="mu">Illustrazione generata dall'AI, non è un esame reale.</div>`:i.st?`<div class="mu">${esc(i.st)}</div>`:''}<div class="rt">${esc(i.referto)}</div></details>`:`<div class="it"><span>${esc(i.voce)}</span><span class="v">${esc(i.valore)}</span></div>`).join(''):'<span class="mu">Nulla di sbloccato.</span>'}</div></div></div>`;
+ const ch=$('#chat');ch.scrollTop=ch.scrollHeight;$('#hm').onclick=home;
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{s.tab=b.dataset.t;simView()});
+ if(s.ended)return;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('#msg').value=b.dataset.f;$('#msg').focus()});
+ const send=()=>{const v=$('#msg').value.trim();if(v)turn(v)};$('#snd').onclick=send;$('#msg').onkeydown=e=>{if(e.key==='Enter')send()};$('#fin').onclick=debrief;$('#cons').onclick=()=>{S.cons=!S.cons;simView()};const cs=$('#csd');if(cs)cs.onclick=()=>{const q=$('#cq').value.trim();if(!q)return;S.cons=false;turn('CONSULTO '+$('#csp').value+': '+q)}}
+function buildTranscript(){
+  return S.sim.msgs.filter(m=>m.api&&!m.tmp).map(m=>`${m.r==='u'?'STUDENTE':'REGISTA'}: ${m.api}`).join('\n\n');
+}
+async function turn0(txt){
+  const s=S.sim;
+  s.msgs.push({r:'u',t:txt,api:txt});
+  s.msgs.push({r:'a',t:'Il regista clinico sta rispondendo…',tmp:true});
+  simView();
+  const prompt=`Storico della simulazione clinica:\n${buildTranscript()}\n\nRispondi ora all'ultimo intervento dello STUDENTE. Restituisci SOLO JSON valido con campi "testo" e "sblocca".`;
+  try{
+    const r=await director(prompt,s.sys);
+    const j=safeJSON(r.text);
+    s.msgs=s.msgs.filter(m=>!m.tmp);
+    s.msgs.push({r:'a',t:j.testo||'(nessuna risposta)',api:j.testo||''});
+    (j.sblocca||[]).forEach(x=>{const t=TABS.includes(x.scheda)?x.scheda:TABS[1];const it={voce:x.voce,valore:x.valore,referto:x.referto};s.unlocked[t].push(it);if(x.immagine&&x.immagine.descrizione_visiva&&K().mi){it.st='Generazione immagine illustrativa…';genImage(`Immagine radiologica illustrativa, scala di grigi, senza testo né etichette né nomi. Esame: ${x.immagine.tipo}. Reperti visivi: ${x.immagine.descrizione_visiva}`).then(u=>{it.img=u;it.st=''}).catch(e=>{it.st='Immagine non disponibile: '+e.message}).finally(()=>{if(S.sim===s)simView()})}});
+  }catch(e){
+    s.msgs=s.msgs.filter(m=>!m.tmp);
+    s.msgs.push({r:'a',t:'Errore: '+e.message+' — reinvia il messaggio.'});
+  }
+  simView();
+}
+async function debrief0(){
+  const s=S.sim;s.ended=true;
+  s.msgs.push({r:'a',t:'Debriefing finale in preparazione…',tmp:true});
+  simView();
+  const prompt=`Storico della simulazione clinica:\n${buildTranscript()}\n\nDEBRIEFING FINALE. Considera come diagnosi e terapia finale quanto emerso nella chat. Rispondi SOLO con JSON valido: {"testo":"1) cartella clinica svelata e diagnosi definitiva; 2) valutazione dell'appropriatezza diagnostico-terapeutica (cosa è stato fatto bene, errori, esami mancanti); 3) confronto con le linee guida aggiornate: ${JSON.stringify(s.dossier.linee_guida||[])} e terapia gold standard: ${JSON.stringify(s.dossier.terapia_gold_standard||[])}","sblocca":[]}`;
+  try{
+    const r=await director(prompt,s.sys);
+    const j=safeJSON(r.text);
+    s.msgs=s.msgs.filter(m=>!m.tmp);
+    s.msgs.push({r:'a',t:j.testo});
+    s.links.slice(0,4).forEach(l=>s.msgs.push({r:'a',t:'Fonte (Gemini): '+(l.t||'')+' '+l.u}));
+    s.msgs.push({r:'a',t:'Esempi di imaging reale per questo quadro: https://radiopaedia.org/search?q='+encodeURIComponent(s.dossier.titolo_caso||topic())+'&scope=all'});
+  }catch(e){
+    s.msgs=s.msgs.filter(m=>!m.tmp);
+    s.msgs.push({r:'a',t:'Errore nel debriefing: '+e.message});
+    s.ended=false;
+  }
+  simView();
+}
+async function turn(t){if(S.busy)return;S.busy=true;try{await turn0(t)}finally{S.busy=false;if(S.sim)simView()}}
+async function debrief(){if(S.busy||S.sim.ended)return;S.busy=true;try{await debrief0()}finally{S.busy=false;if(S.sim)simView()}}
+function openKeys(){const k=K();$('#kg').value=k.g;$('#mi').value=k.mi;$('#rm').checked=true;$('#mg').value=k.mg;$('#md').classList.add('show')}
+$('#bk').onclick=openKeys;$('#kx').onclick=()=>$('#md').classList.remove('show');
+$('#ks').onclick=()=>{
+  ss.kg=$('#kg').value.trim();
+  ss.mi=$('#mi').value.trim();
+  ss.mg=($('#mg').value.trim()||'gemini-3.5-flash-lite').toLowerCase();
+  try{
+    if($('#rm').checked){
+      localStorage.setItem('kg',ss.kg);
+      localStorage.setItem('mg',ss.mg);
+      localStorage.setItem('mi',ss.mi);
+    }else{
+      localStorage.removeItem('kg');localStorage.removeItem('mg');localStorage.removeItem('mi');
+    }
+  }catch(e){}
+  $('#md').classList.remove('show');status();
+};
+$('#br').onclick=()=>{S.asked=[];ss.removeItem('asked');S.sim=null;S.path=[];S.kids=null;home()};
+$('#bt').onclick=()=>{const d=document.documentElement;d.dataset.t=d.dataset.t==='dark'?'light':'dark';ss.theme=d.dataset.t};
+document.documentElement.dataset.t=ss.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+status();home();if(!K().g
